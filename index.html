@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk to a student who's already there | Studentsworld</title>
+
+<!--
+  ============================================================
+  STUDENTSWORLD · AMBASSADOR P2P  (prospective-student facing)
+  Mobile / tablet / desktop responsive. Built against Laws of UX
+  (Hick, Fitts, Jakob, Doherty, Von Restorff) + Nielsen heuristics.
+  TO SWAP IN REAL DATA: edit only the AMBASSADORS array below.
+  Filters build themselves from the data.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#FBF7F1; --paper-2:#F1EBE0; --ink:#1C1C22; --ink-soft:#6B6B73;
+    --orange:#FF8C00; --orange-d:#E67E00; --mark:rgba(255,140,0,.32);
+    --line:#ECE5D9; --white:#fff;
+    --display:"Bricolage Grotesque",ui-sans-serif,sans-serif;
+    --body:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;
+    --shadow:0 14px 30px -10px rgba(28,28,34,.22);
+    --shadow-hi:0 22px 44px -12px rgba(28,28,34,.30);
+    --s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
+    --r-card:22px;--r-pill:999px;
+    --tap:48px; /* Fitts: minimum comfortable touch target */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--body);font-weight:400;color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,24px)}
+  .mark{background:linear-gradient(104deg,transparent .5%,var(--mark) 2%,var(--mark) 97%,transparent 99%);border-radius:.32em;padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+  /* ===== HEADER ===== */
+  .head{padding:var(--s5) 0}
+  .head .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+  .logo{font-family:var(--display);font-weight:800;font-size:clamp(1.2rem,4vw,1.4rem);letter-spacing:-.02em;color:var(--ink)}
+  .logo span{color:var(--orange)}
+
+  /* ===== HERO ===== */
+  .hero{padding:var(--s7) 0 var(--s6)}
+  .kicker{font-weight:600;font-size:clamp(.95rem,2.5vw,1.1rem);color:var(--orange);margin-bottom:var(--s3)}
+  .hero h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em;line-height:1.02;font-size:clamp(2.3rem,7vw,4.7rem);max-width:16ch}
+  .hero p.lead{font-weight:400;font-size:clamp(1.1rem,2.4vw,1.4rem);line-height:1.5;color:var(--ink-soft);max-width:54ch;margin-top:var(--s5)}
+
+  /* ===== FILTER BAR ===== */
+  .filters{position:sticky;top:0;z-index:30;background:rgba(251,247,241,.9);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:var(--s6)}
+  .filters .row{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;padding:var(--s4) 0}
+  .ctrl{position:relative}
+  .ctrl.grow{flex:1 1 220px;min-width:170px}
+  select,.search input{font-family:var(--body);font-weight:500;font-size:16px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:var(--r-pill);min-height:var(--tap);padding:0 42px 0 18px;appearance:none;cursor:pointer;transition:border-color .15s,box-shadow .15s;width:100%}
+  .search input{padding-right:18px;cursor:text;font-weight:400}
+  .ctrl:not(.search)::after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:translateY(-65%) rotate(45deg);pointer-events:none}
+  select:focus-visible,input:focus-visible{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px var(--mark)}
+  .clear{display:none;background:none;border:none;color:var(--orange);font-family:var(--body);font-weight:700;font-size:.95rem;cursor:pointer;min-height:var(--tap);padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+  .clear.show{display:inline-flex;align-items:center}
+
+  /* ===== META ===== */
+  .meta{padding:var(--s7) 0 var(--s5)}
+  .meta .count{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,3.6vw,1.75rem);letter-spacing:-.02em}
+  .meta .count b{color:var(--orange)}
+
+  /* ===== GRID ===== */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s5);padding-bottom:var(--s9)}
+  .card{position:relative;display:block;aspect-ratio:3/4;border-radius:var(--r-card);overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow);transform:translateY(10px);opacity:0;animation:rise .5s cubic-bezier(.2,.7,.2,1) forwards;transition:transform .25s ease,box-shadow .25s ease}
+  .card:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  @keyframes rise{to{transform:translateY(0);opacity:1}}
+  .card .photo{position:absolute;inset:0;background-size:cover;background-position:center}
+  .card .ph-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,9vw,3.4rem);color:rgba(255,255,255,.95);letter-spacing:-.02em}
+  .card .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,18,14,.93) 0%,rgba(20,18,14,.72) 30%,rgba(20,18,14,.16) 62%,transparent 80%)}
+  .card .tag{position:absolute;top:13px;left:13px;background:rgba(255,255,255,.93);color:var(--ink);font-weight:700;font-size:.72rem;padding:6px 12px;border-radius:var(--r-pill);backdrop-filter:blur(4px)}
+  .card .info{position:absolute;left:0;right:0;bottom:0;padding:var(--s5) var(--s4) var(--s4);color:#fff}
+  .card .info h3{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,4.5vw,1.25rem);letter-spacing:-.01em;line-height:1.06}
+  .card .info .uni{font-weight:400;font-size:.82rem;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.3}
+  .card .quote{font-weight:400;font-size:.9rem;color:#fff;margin-top:11px;line-height:1.42}
+  .card .cta{display:inline-flex;align-items:center;gap:6px;margin-top:13px;font-weight:700;font-size:.92rem;color:var(--orange)}
+  .card .cta .arrow{transition:transform .2s ease}
+  .card .info .origin{font-weight:600;font-size:.82rem;color:#FFD9A8;margin-top:6px;letter-spacing:.01em}
+  .card.nolink{cursor:default}
+  .card .cta.muted{color:rgba(255,255,255,.6);font-weight:500}
+
+  /* hover only where a real pointer exists (no sticky hover on touch) */
+  @media(hover:hover){
+    .card:hover{transform:translateY(-6px);box-shadow:var(--shadow-hi)}
+    .card:hover .cta .arrow{transform:translateX(4px)}
+  }
+
+  /* ===== EMPTY ===== */
+  .empty{display:none;text-align:center;padding:var(--s9) var(--s4);color:var(--ink-soft)}
+  .empty.show{display:block}
+  .empty h3{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--ink);margin-bottom:var(--s2)}
+  .empty button{margin-top:var(--s4);background:var(--orange);color:#fff;border:none;border-radius:var(--r-pill);min-height:var(--tap);padding:0 26px;font-family:var(--body);font-weight:700;font-size:1rem;cursor:pointer}
+  .empty button:hover{background:var(--orange-d)}
+
+  /* ===== FOOTER ===== */
+  .foot{border-top:1px solid var(--line);padding:var(--s7) 0;margin-top:var(--s6)}
+  .foot .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s3)}
+  .foot .logo{font-size:1.1rem}
+  .foot .note{font-size:.85rem;color:var(--ink-soft)}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:1080px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:780px){
+    .grid{grid-template-columns:repeat(2,1fr);gap:var(--s4)}
+    .filters{position:static}                 /* don't eat the mobile viewport */
+    .ctrl.grow{flex:1 1 100%}                  /* search on its own row */
+    .ctrl:not(.grow){flex:1 1 calc(50% - 6px)} /* selects two-up */
+    .clear{flex:1 1 100%;justify-content:flex-start}
+    .hero{padding:var(--s6) 0 var(--s5)}
+    .meta{padding:var(--s6) 0 var(--s4)}
+  }
+  @media(max-width:540px){
+    .grid{grid-template-columns:1fr}           /* one immersive card per row */
+    .card{max-width:420px;margin:0 auto;width:100%}
+  }
+  @media(max-width:430px){
+    .ctrl:not(.grow){flex:1 1 100%}            /* stack selects on small phones */
+  }
+  @media(prefers-reduced-motion:reduce){.card{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+  <header class="head">
+    <div class="wrap">
+      <a class="logo" href="#">Students<span>world</span></a>
+    </div>
+  </header>
+
+  <section class="wrap hero">
+    <p class="kicker">Thinking about studying in Italy?</p>
+    <h1>Talk to someone who's <span class="mark">already there.</span></h1>
+    <p class="lead">These are students enrolled right now, all over Italy. Pick someone on your course, or in the city you're thinking about, and ask them anything. What the lectures are really like. What rent actually costs. Whether they'd choose it again.</p>
+  </section>
+
+  <section class="filters">
+    <div class="wrap row">
+      <div class="ctrl search grow"><input id="f-search" type="text" placeholder="Search a name" autocomplete="off" aria-label="Search by name"></div>
+      <div class="ctrl"><select id="f-uni" aria-label="Filter by university"><option value="">All universities</option></select></div>
+      <div class="ctrl"><select id="f-deg" aria-label="Filter by course"><option value="">Any course</option></select></div>
+      <div class="ctrl"><select id="f-cty" aria-label="Filter by home country"><option value="">Any country</option></select></div>
+      <button class="clear" id="reset" type="button">clear</button>
+    </div>
+  </section>
+
+  <div class="wrap meta">
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <h3>No one matches that yet.</h3>
+      <p>Try clearing a filter. There's someone here for you.</p>
+      <button id="empty-reset" type="button">Clear filters</button>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <a class="logo" href="#">Students<span>world</span></a>
+      <span class="note">Ambassador P2P · © 2026 Studentsworld srl</span>
+    </div>
+  </footer>
+
+<script>
+  /* =================== DATA (replaceable) =================== */
+  const AMBASSADORS = [
+  {
+    "name": "Aklesia",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Computer Science",
+    "city": "Messina",
+    "country": "Ethiopia",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/65f0834a75c56718bc4f2b44?buddyPosition=share"
+  },
+  {
+    "name": "Akbar",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Medicine and Surgery",
+    "city": "Messina",
+    "country": "Iran",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/65f080b04d488611cc8fe50e?buddyPosition=share"
+  },
+  {
+    "name": "Bahe",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Computer Science",
+    "city": "Messina",
+    "country": "Tunisia",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/67dad732cd2d6d92df90009f?buddyPosition=share"
+  },
+  {
+    "name": "Edanur",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Computer Science",
+    "city": "Messina",
+    "country": "Turkiye",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/67daa3405631ec6ce8bffe6e?buddyPosition=share"
+  },
+  {
+    "name": "Konstantina",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Medicine and Surgery",
+    "city": "Messina",
+    "country": "Greece",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/67daa73f4902237094d2542a?buddyPosition=share"
+  },
+  {
+    "name": "Rimma",
+    "photo": "",
+    "university": "University of Messina",
+    "course": "Psychology",
+    "city": "Messina",
+    "country": "Kazakhstan",
+    "profile_url": "https://api.unibuddy.co/og/university-of-messina/buddies/students/65f1c05953c08454ef545ad6?buddyPosition=share"
+  },
+  {
+    "name": "Alexandra",
+    "photo": "",
+    "university": "University Tor Vergata of Rome",
+    "course": "Engineering",
+    "city": "Rome",
+    "country": "Kazakhstan",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-roma-tor-vergata/buddies/students/671800f27c90d02e6aa086ea?buddyPosition=share"
+  },
+  {
+    "name": "Aditya",
+    "photo": "",
+    "university": "University Tor Vergata of Rome",
+    "course": "Engineering",
+    "city": "Rome",
+    "country": "India",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-roma-tor-vergata/buddies/students/672d09fa4b391d765a94760d?buddyPosition=share"
+  },
+  {
+    "name": "Idir",
+    "photo": "",
+    "university": "University Tor Vergata of Rome",
+    "course": "Engineering",
+    "city": "Rome",
+    "country": "Algeria",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-roma-tor-vergata/buddies/students/69925e31186aef939fe18ab3?buddyPosition=share"
+  },
+  {
+    "name": "Duru",
+    "photo": "",
+    "university": "University Tor Vergata of Rome",
+    "course": "Engineering",
+    "city": "Rome",
+    "country": "Turkiye",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-roma-tor-vergata/buddies/students/699e1a4c664acf19ccfd57e3?buddyPosition=share"
+  },
+  {
+    "name": "Farida",
+    "photo": "",
+    "university": "University Tor Vergata of Rome",
+    "course": "Engineering",
+    "city": "Rome",
+    "country": "Iran",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-roma-tor-vergata/buddies/students/672dda9d63c31b7649561151?buddyPosition=share"
+  },
+  {
+    "name": "Anastasia",
+    "photo": "",
+    "university": "University of Bari",
+    "course": "Geology",
+    "city": "Bari",
+    "country": "Russia",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-bari-aldo-moro/buddies/students/69aa8fe7736c920009f38108?buddyPosition=share"
+  },
+  {
+    "name": "Arash",
+    "photo": "",
+    "university": "University of Bari",
+    "course": "Geology",
+    "city": "Bari",
+    "country": "Iran",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-bari-aldo-moro/buddies/students/69aac4fdd54b4e5de02a7044?buddyPosition=share"
+  },
+  {
+    "name": "Asad",
+    "photo": "",
+    "university": "University of Bari",
+    "course": "Innovation",
+    "city": "Bari",
+    "country": "Pakistan",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-bari-aldo-moro/buddies/students/69aec2b620c77b340d1b7114?buddyPosition=share"
+  },
+  {
+    "name": "Mary",
+    "photo": "",
+    "university": "University of Bari",
+    "course": "Psychology",
+    "city": "Bari",
+    "country": "Syria",
+    "profile_url": "https://api.unibuddy.co/og/universita-degli-studi-di-bari-aldo-moro/buddies/students/69aeb3a820c77b23a218e66c?buddyPosition=share"
+  },
+  {
+    "name": "Carina",
+    "photo": "",
+    "university": "Politechnic University of Marche",
+    "course": "Medicine and Surgery",
+    "city": "Ancona",
+    "country": "India",
+    "profile_url": ""
+  },
+  {
+    "name": "Khatereh",
+    "photo": "",
+    "university": "Politechnic University of Marche",
+    "course": "Engineering",
+    "city": "Ancona",
+    "country": "Iran",
+    "profile_url": ""
+  },
+  {
+    "name": "Younes",
+    "photo": "",
+    "university": "Politechnic University of Marche",
+    "course": "",
+    "city": "Ancona",
+    "country": "Morocco",
+    "profile_url": ""
+  }
+];
+
+  /* =================== LOGIC =================== */
+  const $ = s => document.querySelector(s);
+  const grid=$("#grid"), empty=$("#empty"), countEl=$("#count");
+  const fUni=$("#f-uni"), fDeg=$("#f-deg"), fCty=$("#f-cty"), fSearch=$("#f-search"), reset=$("#reset");
+
+  const initials = n => n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  const hue = n => { let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%360; return h; };
+  const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+
+  function fillSelect(sel, values, mapLabel){
+    [...new Set(values)].sort((a,b)=>String(a).localeCompare(String(b),'en'))
+      .forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=mapLabel?mapLabel(v):v;sel.appendChild(o);});
+  }
+  fillSelect(fUni, AMBASSADORS.map(a=>a.university).filter(Boolean));
+  fillSelect(fDeg, AMBASSADORS.map(a=>a.course).filter(Boolean));
+  fillSelect(fCty, AMBASSADORS.map(a=>a.country).filter(Boolean));
+
+  function cardHTML(a){
+    const h=hue(a.name);
+    const face = a.photo
+      ? `<div class="photo" style="background-image:url('${a.photo}')"></div>`
+      : `<div class="photo" style="background:linear-gradient(150deg,hsl(${h},45%,46%),hsl(${(h+40)%360},50%,34%))"></div>
+         <div class="ph-face">${initials(a.name)}</div>`;
+    const courseTag = a.course ? `<span class="tag">${a.course}</span>` : "";
+    const origin = a.country ? `<div class="origin">From ${a.country}</div>` : "";
+    const sub = [a.university, a.city].filter(Boolean).join(" \u00B7 ");
+    const cta = a.profile_url
+      ? `<span class="cta">Chat with ${a.name.split(" ")[0]} <span class="arrow">\u2192</span></span>`
+      : `<span class="cta muted">Profile coming soon</span>`;
+    const inner = `${face}<div class="scrim"></div>${courseTag}
+      <div class="info">
+        <h3>${a.name}</h3>
+        <div class="uni">${sub}</div>
+        ${origin}
+        ${cta}
+      </div>`;
+    return a.profile_url
+      ? `<a class="card" href="${a.profile_url}" target="_blank" rel="noopener" aria-label="Profile of ${a.name}, ${a.course||""}, ${a.university}">${inner}</a>`
+      : `<div class="card nolink" aria-label="${a.name}, ${a.course||""}, ${a.university}, profile coming soon">${inner}</div>`;
+  }
+
+  function render(){
+    const q = fSearch.value.trim().toLowerCase();
+    const list = AMBASSADORS.filter(a =>
+      (!q || a.name.toLowerCase().includes(q)) &&
+      (!fUni.value || a.university===fUni.value) &&
+      (!fDeg.value || a.course===fDeg.value) &&
+      (!fCty.value || a.country===fCty.value)
+    );
+    grid.innerHTML = list.map(cardHTML).join("");
+    [...grid.children].forEach((c,i)=>c.style.animationDelay=(i*45)+"ms");
+    const n=list.length;
+    countEl.innerHTML = `<b>${n}</b> ${n===1?"student":"students"} you can talk to`;
+    empty.classList.toggle("show", n===0);
+    grid.style.display = n===0 ? "none" : "";
+    reset.classList.toggle("show", !!(q||fUni.value||fDeg.value||fCty.value));
+  }
+  function clearAll(){fSearch.value="";fUni.value="";fDeg.value="";fCty.value="";render();}
+  [fUni,fDeg,fCty].forEach(el=>el.addEventListener("change",render));
+  fSearch.addEventListener("input",render);
+  reset.addEventListener("click",clearAll);
+  $("#empty-reset").addEventListener("click",clearAll);
+  shuffle(AMBASSADORS);
+  render();
+</script>
+</body>
+</html>
